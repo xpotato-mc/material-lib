@@ -1,0 +1,8 @@
+plugins { id 'application' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+repositories { maven { url = uri('../../build/maven') } }
+def versions = new Properties()
+file('../../gradle.properties').withInputStream { versions.load(it) }
+dependencies { implementation "dev.xpotato.mc:materials:${versions.lib_version}" }
+application { mainClass = 'example.Consumer' }
+run { args 'lib' }

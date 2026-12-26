@@ -1,10 +1,20 @@
-plugins { id 'maven-publish' }
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+group = 'dev.xpotato.mc'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(Jar).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
 version = lib_version
 base.archivesName = 'materials'
 java.withSourcesJar()
 publishing {
     publications {
-        lib(MavenPublication) { from components.java }
+        lib(MavenPublication) { artifactId = 'materials'; from components.java }
     }
     repositories { maven { name = 'staging'; url = rootProject.layout.buildDirectory.dir('maven') } }
 }

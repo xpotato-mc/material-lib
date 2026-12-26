@@ -1,4 +1,12 @@
-# Materials Lib の参照物性
+# Material Lib
+
+Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。移行前と同じ Maven 座標 `dev.xpotato.mc:materials:0.1.1-dev` を使う。
+
+- `./gradlew publish` で build/maven へバイナリとソースを発行する。
+- `./gradlew -p examples/consumer run` で単独利用を確認する。
+- [Principia Core](https://github.com/xpotato-mc/principia-core) は指定版を同梱する。両方を mods に置かない。
+
+## 参照物性
 
 Java 21 から `ReferenceCatalog.catalog()` で共有の不変カタログを取得できる。初回アクセスで一度だけ生成し、外部通信は行わない。
 
@@ -32,4 +40,4 @@ Royal Society of Chemistry の Periodic Table 各元素ページの Fact box を
 
 ## 検証
 
-リポジトリ直下で `./gradlew -PlibOnly :materials:check` を実行する。値、単位、条件、出典、未登録値、共有データの不変性を検証する。データ変更時はカタログ改訂番号と試験を更新する。別カタログへの切替時は呼び出し側で計画を破棄する。改訂番号はカタログごとに管理される。
+リポジトリ直下で `./gradlew clean check` を実行する。値、単位、条件、出典、未登録値、共有データの不変性を検証する。データ変更時はカタログ改訂番号と試験を更新する。別カタログへの切替時は呼び出し側で計画を破棄する。改訂番号はカタログごとに管理される。
