@@ -1,7 +1,6 @@
 package dev.xpotato.mc.materials;
 
 import java.math.BigDecimal;
-import java.util.Set;
 
 public final class ReferenceCatalogTest {
     private static final Catalog DATA = ReferenceCatalog.catalog();
@@ -14,7 +13,7 @@ public final class ReferenceCatalogTest {
             try { Air.densityKgPerM3(300,101325,e); throw new AssertionError("invalid partial pressure"); }
             catch (IllegalArgumentException expected) {}
         }
-        if (DATA != ReferenceCatalog.catalog() || DATA.revision() != 2 || DATA.specs().size() != 16)
+        if (DATA != ReferenceCatalog.catalog() || DATA.revision() != 3 || DATA.specs().size() != 24)
             throw new AssertionError("Unexpected catalog snapshot");
         verify("mg", "magnesium", 12, "1740", "923");
         verify("al", "aluminium", 13, "2700", "933.473");
@@ -43,14 +42,72 @@ public final class ReferenceCatalogTest {
         } catch (UnsupportedOperationException expected) {
             // The shared entries must remain immutable.
         }
-        System.out.println("Reference catalog OK: 16 elements, 32 SI values");
+        verifyThermal();
+        if (DATA.specs().values().stream().mapToInt(s -> s.properties().size()).sum() != 68)
+            throw new AssertionError("Unexpected property count");
+        System.out.println("Reference catalog OK: 24 specs, 68 SI values");
+    }
+
+    private static void verifyThermal() {
+        verifyPair("al", 903, 237, null);
+        verifyPair("cu", 385, 401, null);
+        verifyPair("fe", 447, 80.2, null);
+        verifyPair("pb", 129, 35.3, null);
+        verifyPair("ag", 235, 429, null);
+        verifyPair("sn", 227, 66.6, null);
+        verifyPair("granite", 775, 2.79, "2630");
+        verifyPair("sand", 800, .27, "1520");
+        verifyPair("soil", 1840, .52, "2050");
+        verifyPair("plate_glass", 750, 1.4, "2500");
+        verifyPair("common_brick", 835, .72, "1920");
+        verifyPair("limestone", 810, 2.15, "2320");
+        verifyPair("softwood", 1380, .12, "510");
+        verifyPair("saturated_water", 4179, .613, "996.5");
+
+        if (ThermalProperties.reference("mat:cu_standard").isPresent()
+                || ThermalProperties.reference("mat:zn_reference").isPresent()
+                || !ReferenceCatalog.sourceUrl("moran:table_a19").orElseThrow().toString().endsWith(".pdf#page=36"))
+            throw new AssertionError("Reference resolution");
+        var wood = ThermalProperties.reference("mat:softwood_reference").orElseThrow();
+        if (wood.heatCapacityJPerK(.5) != 690 || Math.abs(wood.resistanceKPerW(.06, 2) - .25) > 1e-12)
+            throw new AssertionError("Slab model");
+        for (double n : new double[]{0, -1, Double.NaN, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY}) {
+            reject(() -> new ThermalProperties(n, 1));
+            reject(() -> new ThermalProperties(1, n));
+            reject(() -> wood.heatCapacityJPerK(n));
+            reject(() -> wood.resistanceKPerW(n, 1));
+            reject(() -> wood.resistanceKPerW(1, n));
+        }
+        reject(() -> wood.heatCapacityJPerK(Double.MAX_VALUE));
+        reject(() -> wood.resistanceKPerW(Double.MAX_VALUE, 1));
+        reject(() -> wood.resistanceKPerW(Double.MIN_VALUE, 100));
+    }
+
+    private static void reject(Runnable action) {
+        try { action.run(); throw new AssertionError("Invalid thermal input or result accepted"); }
+        catch (IllegalArgumentException expected) {}
+    }
+
+    private static void verifyPair(String id, int cp, double k, String density) {
+        String spec = "mat:" + id + "_reference";
+        String condition = id.equals("saturated_water") ? "mat:saturated_liquid_300k" : "mat:solid_300k";
+        String source = "moran:table_a19";
+        var heat = new Catalog.Value(BigDecimal.valueOf(cp), "J/(kg*K)", condition, source);
+        var conductivity = new Catalog.Value(BigDecimal.valueOf(k).stripTrailingZeros(), "W/(m*K)", condition, source);
+        if (!heat.equals(DATA.lookup(spec, "mat:specific_heat").orElseThrow())
+                || !conductivity.equals(DATA.lookup(spec, "mat:thermal_conductivity").orElseThrow())
+                || !ThermalProperties.reference(spec).orElseThrow().equals(new ThermalProperties(cp, k)))
+            throw new AssertionError(spec);
+        if (density != null && (!DATA.specs().get(spec).material().equals("mat:" + id)
+                || !new Catalog.Value(new BigDecimal(density), "kg/m3", condition, source)
+                    .equals(DATA.lookup(spec, "mat:density").orElseThrow())))
+            throw new AssertionError("Density " + spec);
     }
 
     private static void verify(String symbol, String name, int number, String density, String melting) {
         String id = "mat:" + symbol + "_reference";
         var spec = DATA.specs().get(id);
-        if (!spec.material().equals("mat:" + name)
-                || !spec.properties().keySet().equals(Set.of("mat:density", "mat:melting_point")))
+        if (!spec.material().equals("mat:" + name))
             throw new AssertionError(id);
         String source = "rsc:" + name;
         var expectedDensity = new Catalog.Value(new BigDecimal(density), "kg/m3", "mat:solid_room_temperature", source);

@@ -1,6 +1,6 @@
 # Material Lib
 
-Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.1.3-dev` を使う。
+Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.1.4-dev` を使う。
 
 - `./gradlew publish` で build/maven へバイナリとソースを発行する。
 - `./gradlew -p examples/consumer run` で単独利用を確認する。
@@ -18,16 +18,36 @@ var density = catalog.lookup("mat:cu_reference", "mat:density").orElseThrow();
 var url = ReferenceCatalog.sourceUrl(density.source()).orElseThrow();
 ```
 
-改訂2では単体16種の密度と融点を収録する。例えば、亜鉛単体の密度は `mat:zn_reference` で参照する。亜鉛鉱石には脈石や空隙が含まれ得るため、この値をそのまま適用しない。
+改訂3では単体16種の密度と融点に加え、うち6種の金属と8種の建材・地質材料・水の熱物性を収録する。例えば、亜鉛単体の密度は `mat:zn_reference` で参照する。亜鉛鉱石には脈石や空隙が含まれ得るため、この値をそのまま適用しない。
+
+## 熱物性
+
+```java
+import dev.xpotato.mc.materials.ThermalProperties;
+
+var copper = ThermalProperties.reference("mat:cu_reference").orElseThrow();
+double capacity = copper.heatCapacityJPerK(2.0);       // 2 kg の銅で 770 J/K
+double resistance = copper.resistanceKPerW(.01, .1); // 厚さ 1 cm、面積 0.1 m²、単位 K/W
+```
+
+熱容量は質量と定圧比熱の積、熱抵抗は均質な平板の厚さを熱伝導率と面積の積で割った値。引数と結果は有限の正の値に限る。相変化・対流・放射・接触抵抗を含まない。300 K の定数を異なる温度で使う場合は呼び出し側の近似となる。未登録の規格は空の Optional を返す。
+
+[Moran ほか、表 A-19](https://engineering.purdue.edu/ME300/Spring%202020/ME%20300%20Property%20Table%209ed.pdf#page=36) の資料値を使用。出典 ID は `moran:table_a19`。定圧比熱 `mat:specific_heat` は kJ/(kg·K) から J/(kg·K) に換算し、熱伝導率 `mat:thermal_conductivity` は W/(m·K) で収録する。ゲーム用の推定値は含まない。
+
+| 300 K の条件 ID | 参照規格（各名称に `mat:` と `_reference` を付ける） |
+|---|---|
+| `mat:solid_300k` | al、cu、fe、pb、ag、sn、granite、sand、soil、plate_glass、common_brick、limestone、softwood（モミ・マツ） |
+| `mat:saturated_liquid_300k` | saturated_water（飽和水） |
 
 ## 採用範囲
 
-- `mat:density` は室温の固体の密度。条件 ID は `mat:solid_room_temperature`。出典の g/cm³ に 1,000 を乗じて `kg/m3` に換算する。室温の数値は固定しない。
+- 単体16種の `mat:density` は室温の固体の密度。条件 ID は `mat:solid_room_temperature`。出典の g/cm³ に 1,000 を乗じて `kg/m3` に換算する。室温の数値は固定しない。
+- 追加8規格の密度は表 A-19 の 300 K における値を `kg/m3` で収録。金属の密度は既存の RSC 値を維持する。
 - `mat:melting_point` は単体の固液相転移温度。条件 ID は `mat:element_phase_transition`。出典のケルビン値を `K` として収録する。圧力の記載がないので、加圧・減圧時の値は推定しない。
 - 規格は参照用。合金、鉱石、粉体や鋳造品、ゲーム内ブロックへの自動割当は行わない。1ブロックの寸法から金属の充填率やアイテム質量は決まらない。
 - 抵抗率や紙の筆記適性などの未登録値は空の Optional を返す。試験用の合成値を補完に使わない。
 
-## 出典
+## 単体の密度・融点の出典
 
 Royal Society of Chemistry の Periodic Table 各元素ページの Fact box を2026年12月27日に参照。いずれも資料値。出典 ID から該当ページを取得できる。
 

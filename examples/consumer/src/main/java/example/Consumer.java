@@ -9,6 +9,8 @@ public final class Consumer {
         var catalog = new Catalog(1,Map.of("example:wood",new Catalog.Spec("wood",Map.of())));
         if (catalog.lookup("example:wood","unknown").isPresent()) throw new AssertionError();
         var refs = dev.xpotato.mc.materials.ReferenceCatalog.catalog();
+        var copper = dev.xpotato.mc.materials.ThermalProperties.reference("mat:cu_reference").orElseThrow();
+        if (copper.heatCapacityJPerK(2) != 770) throw new AssertionError("Copper heat capacity");
         if (refs.lookup("mat:cu_reference", "mat:density").isEmpty()) throw new AssertionError("Reference data");
         var loader = Consumer.class.getClassLoader();
         if (Collections.list(loader.getResources("dev/xpotato/mc/materials/Catalog.class")).size()!=1)

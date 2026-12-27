@@ -9,13 +9,16 @@ import java.util.Optional;
 
 /**
  * Read-only physical references. No game bindings, synthetic fixtures or network access.
- * Data from the Royal Society of Chemistry Periodic Table, Fact box, accessed 2026-12-27.
+ * RSC Fact box and Moran et al., Table A-19. Sources checked 2026-12-27.
  */
 public final class ReferenceCatalog {
     private ReferenceCatalog() {}
 
     private static final Catalog CATALOG;
     private static final Map<String, URI> SOURCES;
+
+    private static final Map<String, ThermalProperties> THERMAL;
+    private static final String TABLE = "moran:table_a19";
 
     private record Element(int atomicNumber, String symbol, String name,
                            String gramsPerCubicCentimetre, String meltingKelvin) {}
@@ -51,14 +54,57 @@ public final class ReferenceCatalog {
             if (sources.putIfAbsent(source, uri) != null || specs.putIfAbsent(spec, entry) != null)
                 throw new IllegalStateException("Duplicate reference " + spec);
         }
+        sources.put(TABLE, URI.create("https://engineering.purdue.edu/ME300/Spring%202020/ME%20300%20Property%20Table%209ed.pdf#page=36"));
+        // For existing elements, preserve the RSC room-temperature density and melting point.
+        var thermal = new HashMap<String, ThermalProperties>();
+        for (var row : List.of(
+                new Row("al", "903", "237"),
+                new Row("cu", "385", "401"),
+                new Row("fe", "447", "80.2"),
+                new Row("pb", "129", "35.3"),
+                new Row("ag", "235", "429"),
+                new Row("sn", "227", "66.6"),
+                new Row("granite", "775", "2.79", "2630"),
+                new Row("sand", "800", "0.27", "1520"),
+                new Row("soil", "1840", "0.52", "2050"),
+                new Row("plate_glass", "750", "1.4", "2500"),
+                new Row("common_brick", "835", "0.72", "1920"),
+                new Row("limestone", "810", "2.15", "2320"),
+                new Row("softwood", "1380", "0.12", "510"),
+                new Row("saturated_water", "4179", "0.613", "996.5"))) {
+            String spec = "mat:" + row.id() + "_reference";
+            var existing = specs.get(spec);
+            if ((existing == null) != (row.density() != null))
+                throw new IllegalStateException("Missing or duplicate density for " + spec);
+            var props = new HashMap<String, Catalog.Value>();
+            String condition = row.id().equals("saturated_water") ? "mat:saturated_liquid_300k" : "mat:solid_300k";
+            if (existing != null) props.putAll(existing.properties());
+            else props.put("mat:density", new Catalog.Value(new BigDecimal(row.density()), "kg/m3", condition, TABLE));
+            var heat = new BigDecimal(row.specificHeat());
+            var conductivity = new BigDecimal(row.conductivity());
+            props.put("mat:specific_heat", new Catalog.Value(heat, "J/(kg*K)", condition, TABLE));
+            props.put("mat:thermal_conductivity", new Catalog.Value(conductivity, "W/(m*K)", condition, TABLE));
+            specs.put(spec, new Catalog.Spec(existing == null ? "mat:" + row.id() : existing.material(), props));
+            if (thermal.putIfAbsent(spec, new ThermalProperties(heat.doubleValue(), conductivity.doubleValue())) != null)
+                throw new IllegalStateException("Duplicate thermal property pair for " + spec);
+        }
+        THERMAL = Map.copyOf(thermal);
         SOURCES = Map.copyOf(sources);
-        CATALOG = new Catalog(2, specs);
+        CATALOG = new Catalog(3, specs);
+    }
+
+    private record Row(String id, String specificHeat, String conductivity, String density) {
+        Row(String id, String specificHeat, String conductivity) { this(id, specificHeat, conductivity, null); }
+    }
+
+    static Optional<ThermalProperties> thermal(String spec) {
+        return Optional.ofNullable(THERMAL.get(spec));
     }
 
     /** A shared immutable snapshot. Revisions are local to this catalog. */
     public static Catalog catalog() { return CATALOG; }
 
-    /** Resolves a reference value's source ID to its Fact box, without fetching the page. */
+    /** Resolves a reference value's source ID to its table, without fetching the page. */
     public static Optional<URI> sourceUrl(String sourceId) {
         return Optional.ofNullable(SOURCES.get(sourceId));
     }
