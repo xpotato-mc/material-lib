@@ -1,6 +1,6 @@
 # Material Lib
 
-Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.1.5-dev` を使う。
+Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.1.6-dev` を使う。
 
 - `./gradlew publish` で build/maven へバイナリとソースを発行する。
 - `./gradlew -p examples/consumer run` で単独利用を確認する。
@@ -81,3 +81,9 @@ Royal Society of Chemistry の Periodic Table 各元素ページの Fact box を
 ## 食材の収支
 
 `FoodPortion.rawCarrot(0.1)` は皮つきの生ニンジンの可食部100 g。参照値は[文部科学省 06212](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06212_8&MODE=0)。質量は kg、食品エネルギーは J、食物繊維は炭水化物に含む。ゲーム内の1個の質量は指定しない。水だけを50 g除いた場合、残る50 gに水39.1 gと食品エネルギー149 kJが含まれる。搾汁や加熱による栄養損失はモデルの対象外。
+
+### 木材と河川の断面
+
+Timber は乾燥質量と水分質量を kg で受け取り、湿量基準の水分割合を計算する。樹種はバニラのオーク、ウバメガシ、不明を区別する。製炭設備が完了させた工程を渡すと普通の木炭、黒炭、白炭を判定する。ウバメガシで水分割合15%以下なら白炭の上質候補とする仮のゲーム設定。実際の製炭条件や品質規格ではない。窯の進行管理は設備側で行う。
+
+FlowSection は流水断面積と流量から断面平均流速を m/s で返す。流向や設備ごとの取水配分は呼び出し側の責務。

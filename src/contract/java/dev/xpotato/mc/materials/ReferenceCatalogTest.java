@@ -6,6 +6,21 @@ public final class ReferenceCatalogTest {
     private static final Catalog DATA = ReferenceCatalog.catalog();
 
     public static void main(String[] args) {
+        var log = new Timber(Timber.Species.UBAME_OAK, 8.5, 2.5);
+        var seasoned = log.removeWater(1);
+        var white = Timber.Finish.KILN_REFINED_ASH_QUENCHED;
+        if (log.assess(white).premiumCandidate() || !seasoned.assess(white).premiumCandidate()
+                || seasoned.assess(Timber.Finish.FURNACE).product() != Timber.Product.CHARCOAL
+                || seasoned.assess(Timber.Finish.KILN_SEALED).product() != Timber.Product.BLACK_CHARCOAL
+                || new Timber(Timber.Species.OAK, 8.5, 0).assess(white).premiumCandidate()
+                || seasoned.dryKg()!=log.dryKg() || new FlowSection(8,12).speedMPerS()!=1.5)
+            throw new AssertionError("wood and flow");
+        for (double n : new double[]{-1, 3, Double.NaN, Double.POSITIVE_INFINITY}) {
+            try { log.removeWater(n); throw new AssertionError("drying"); }
+            catch (IllegalArgumentException expected) {}
+        }
+        try { new FlowSection(0,1); throw new AssertionError("area"); }
+        catch (IllegalArgumentException expected) {}
         var carrot = FoodPortion.rawCarrot(.1);
         var dried = carrot.removeWater(.05);
         if (dried.energyJ()!=149000 || dried.energyJ()!=carrot.energyJ() || dried.massKg()!=.05
