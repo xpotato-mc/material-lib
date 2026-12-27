@@ -6,6 +6,16 @@ public final class ReferenceCatalogTest {
     private static final Catalog DATA = ReferenceCatalog.catalog();
 
     public static void main(String[] args) {
+        var carrot = FoodPortion.rawCarrot(.1);
+        var dried = carrot.removeWater(.05);
+        if (dried.energyJ()!=149000 || dried.energyJ()!=carrot.energyJ() || dried.massKg()!=.05
+                || Math.abs(dried.waterKg()-.0391)>1e-12 || dried.fibreKg()!=carrot.fibreKg()
+                || Math.abs(dried.carbohydrateKg()-.0093)>1e-12 || carrot.removeWater(carrot.waterKg()).waterKg()!=0)
+            throw new AssertionError("water balance");
+        for (double kg:new double[]{-.1,.09,Double.NaN}) {
+            try { carrot.removeWater(kg); throw new AssertionError("invalid removal"); }
+            catch (IllegalArgumentException expected) {}
+        }
         double dry=Air.densityKgPerM3(288.15,101325,0);
         if (Math.abs(dry-1.225)>.0001 || Air.densityKgPerM3(288.15,101325,1000)>=dry
                 || Air.densityKgPerM3(300,101325,0)>=dry) throw new AssertionError("air density");

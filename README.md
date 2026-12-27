@@ -1,6 +1,6 @@
 # Material Lib
 
-Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.1.4-dev` を使う。
+Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.1.5-dev` を使う。
 
 - `./gradlew publish` で build/maven へバイナリとソースを発行する。
 - `./gradlew -p examples/consumer run` で単独利用を確認する。
@@ -77,3 +77,7 @@ Royal Society of Chemistry の Periodic Table 各元素ページの Fact box を
 ## 空気密度
 
 `Air.densityKgPerM3(kelvin, pressurePa, vapourPa)` は乾燥空気と水蒸気を理想気体として扱う。第3引数は水蒸気の分圧（Pa）。相対湿度やバイオームの乾湿を直接渡さない。真空や未対応の次元は呼び出し側で分ける。[共通の大気モデル](https://github.com/xpotato-mc/design/blob/main/environment/atmosphere.md)
+
+## 食材の収支
+
+`FoodPortion.rawCarrot(0.1)` は皮つきの生ニンジンの可食部100 g。参照値は[文部科学省 06212](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06212_8&MODE=0)。質量は kg、食品エネルギーは J、食物繊維は炭水化物に含む。ゲーム内の1個の質量は指定しない。水だけを50 g除いた場合、残る50 gに水39.1 gと食品エネルギー149 kJが含まれる。搾汁や加熱による栄養損失はモデルの対象外。
