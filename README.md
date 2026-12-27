@@ -1,6 +1,6 @@
 # Material Lib
 
-Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.1.2-dev` を使う。
+Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.1.3-dev` を使う。
 
 - `./gradlew publish` で build/maven へバイナリとソースを発行する。
 - `./gradlew -p examples/consumer run` で単独利用を確認する。
@@ -53,3 +53,7 @@ Royal Society of Chemistry の Periodic Table 各元素ページの Fact box を
 ## 検証
 
 リポジトリ直下で `./gradlew clean check` を実行する。値、単位、条件、出典、未登録値、共有データの不変性を検証する。データ変更時はカタログ改訂番号と試験を更新する。別カタログへの切替時は呼び出し側で計画を破棄する。改訂番号はカタログごとに管理される。
+
+## 空気密度
+
+`Air.densityKgPerM3(kelvin, pressurePa, vapourPa)` は乾燥空気と水蒸気を理想気体として扱う。第3引数は水蒸気の分圧（Pa）。相対湿度やバイオームの乾湿を直接渡さない。真空や未対応の次元は呼び出し側で分ける。[共通の大気モデル](https://github.com/xpotato-mc/design/blob/main/environment/atmosphere.md)

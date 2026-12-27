@@ -7,6 +7,13 @@ public final class ReferenceCatalogTest {
     private static final Catalog DATA = ReferenceCatalog.catalog();
 
     public static void main(String[] args) {
+        double dry=Air.densityKgPerM3(288.15,101325,0);
+        if (Math.abs(dry-1.225)>.0001 || Air.densityKgPerM3(288.15,101325,1000)>=dry
+                || Air.densityKgPerM3(300,101325,0)>=dry) throw new AssertionError("air density");
+        for (double e:new double[]{-1,101325,Double.NaN,Double.POSITIVE_INFINITY}) {
+            try { Air.densityKgPerM3(300,101325,e); throw new AssertionError("invalid partial pressure"); }
+            catch (IllegalArgumentException expected) {}
+        }
         if (DATA != ReferenceCatalog.catalog() || DATA.revision() != 2 || DATA.specs().size() != 16)
             throw new AssertionError("Unexpected catalog snapshot");
         verify("mg", "magnesium", 12, "1740", "923");
