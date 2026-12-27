@@ -18,6 +18,8 @@ var density = catalog.lookup("mat:cu_reference", "mat:density").orElseThrow();
 var url = ReferenceCatalog.sourceUrl(density.source()).orElseThrow();
 ```
 
+改訂2では単体16種の密度と融点を収録する。例えば、亜鉛単体の密度は `mat:zn_reference` で参照する。亜鉛鉱石には脈石や空隙が含まれ得るため、この値をそのまま適用しない。
+
 ## 採用範囲
 
 - `mat:density` は室温の固体の密度。条件 ID は `mat:solid_room_temperature`。出典の g/cm³ に 1,000 を乗じて `kg/m3` に換算する。室温の数値は固定しない。
@@ -31,10 +33,20 @@ Royal Society of Chemistry の Periodic Table 各元素ページの Fact box を
 
 | 規格 ID | 素材 ID | 出典 ID |
 |---|---|---|
+| mat:mg_reference | mat:magnesium | [rsc:magnesium](https://periodic-table.rsc.org/element/12/magnesium) |
 | mat:al_reference | mat:aluminium | [rsc:aluminium](https://periodic-table.rsc.org/element/13/aluminium) |
+| mat:si_reference | mat:silicon | [rsc:silicon](https://periodic-table.rsc.org/element/14/silicon) |
+| mat:ti_reference | mat:titanium | [rsc:titanium](https://periodic-table.rsc.org/element/22/titanium) |
+| mat:cr_reference | mat:chromium | [rsc:chromium](https://periodic-table.rsc.org/element/24/chromium) |
+| mat:mn_reference | mat:manganese | [rsc:manganese](https://periodic-table.rsc.org/element/25/manganese) |
 | mat:fe_reference | mat:iron | [rsc:iron](https://periodic-table.rsc.org/element/26/iron) |
+| mat:co_reference | mat:cobalt | [rsc:cobalt](https://periodic-table.rsc.org/element/27/cobalt) |
+| mat:ni_reference | mat:nickel | [rsc:nickel](https://periodic-table.rsc.org/element/28/nickel) |
 | mat:cu_reference | mat:copper | [rsc:copper](https://periodic-table.rsc.org/element/29/copper) |
+| mat:zn_reference | mat:zinc | [rsc:zinc](https://periodic-table.rsc.org/element/30/zinc) |
+| mat:ag_reference | mat:silver | [rsc:silver](https://periodic-table.rsc.org/element/47/silver) |
 | mat:sn_reference | mat:tin | [rsc:tin](https://periodic-table.rsc.org/element/50/tin) |
+| mat:w_reference | mat:tungsten | [rsc:tungsten](https://periodic-table.rsc.org/element/74/tungsten) |
 | mat:au_reference | mat:gold | [rsc:gold](https://periodic-table.rsc.org/element/79/gold) |
 | mat:pb_reference | mat:lead | [rsc:lead](https://periodic-table.rsc.org/element/82/lead) |
 

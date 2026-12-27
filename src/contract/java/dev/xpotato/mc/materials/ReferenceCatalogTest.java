@@ -7,15 +7,26 @@ public final class ReferenceCatalogTest {
     private static final Catalog DATA = ReferenceCatalog.catalog();
 
     public static void main(String[] args) {
-        if (DATA != ReferenceCatalog.catalog() || DATA.revision() != 1 || DATA.specs().size() != 6)
+        if (DATA != ReferenceCatalog.catalog() || DATA.revision() != 2 || DATA.specs().size() != 16)
             throw new AssertionError("Unexpected catalog snapshot");
+        verify("mg", "magnesium", 12, "1740", "923");
         verify("al", "aluminium", 13, "2700", "933.473");
+        verify("si", "silicon", 14, "2329.6", "1687");
+        verify("ti", "titanium", 22, "4506", "1943");
+        verify("cr", "chromium", 24, "7150", "2180");
+        verify("mn", "manganese", 25, "7300", "1519");
         verify("fe", "iron", 26, "7870", "1811");
+        verify("co", "cobalt", 27, "8860", "1768");
+        verify("ni", "nickel", 28, "8900", "1728");
         verify("cu", "copper", 29, "8960", "1357.77");
+        verify("zn", "zinc", 30, "7134", "692.677");
+        verify("ag", "silver", 47, "10500", "1234.93");
         verify("sn", "tin", 50, "7287", "505.078");
+        verify("w", "tungsten", 74, "19300", "3687");
         verify("au", "gold", 79, "19300", "1337.33");
         verify("pb", "lead", 82, "11300", "600.612");
         if (DATA.lookup("mat:cu_standard", "mat:density").isPresent()
+                || DATA.lookup("mat:zn_ore", "mat:density").isPresent()
                 || DATA.lookup("mat:cu_reference", "mat:resistivity").isPresent()
                 || ReferenceCatalog.sourceUrl("test:synthetic").isPresent())
             throw new AssertionError("Synthetic data or implicit fallback");
@@ -25,7 +36,7 @@ public final class ReferenceCatalogTest {
         } catch (UnsupportedOperationException expected) {
             // The shared entries must remain immutable.
         }
-        System.out.println("Reference catalog OK: 6 metals, 12 SI values");
+        System.out.println("Reference catalog OK: 16 elements, 32 SI values");
     }
 
     private static void verify(String symbol, String name, int number, String density, String melting) {

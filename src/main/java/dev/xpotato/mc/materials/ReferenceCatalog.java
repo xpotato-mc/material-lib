@@ -24,10 +24,20 @@ public final class ReferenceCatalog {
         var specs = new HashMap<String, Catalog.Spec>();
         var sources = new HashMap<String, URI>();
         for (var e : List.of(
+                new Element(12, "mg", "magnesium", "1.74", "923"),
                 new Element(13, "al", "aluminium", "2.70", "933.473"),
+                new Element(14, "si", "silicon",   "2.3296", "1687"),
+                new Element(22, "ti", "titanium",  "4.506", "1943"),
+                new Element(24, "cr", "chromium",  "7.15", "2180"),
+                new Element(25, "mn", "manganese", "7.3", "1519"),
                 new Element(26, "fe", "iron",      "7.87", "1811"),
+                new Element(27, "co", "cobalt",    "8.86", "1768"),
+                new Element(28, "ni", "nickel",    "8.90", "1728"),
                 new Element(29, "cu", "copper",    "8.96", "1357.77"),
+                new Element(30, "zn", "zinc",      "7.134", "692.677"),
+                new Element(47, "ag", "silver",    "10.5", "1234.93"),
                 new Element(50, "sn", "tin",       "7.287", "505.078"),
+                new Element(74, "w", "tungsten",  "19.3", "3687"),
                 new Element(79, "au", "gold",      "19.3", "1337.33"),
                 new Element(82, "pb", "lead",      "11.3", "600.612"))) {
             String source = "rsc:" + e.name();
@@ -42,7 +52,7 @@ public final class ReferenceCatalog {
                 throw new IllegalStateException("Duplicate reference " + spec);
         }
         SOURCES = Map.copyOf(sources);
-        CATALOG = new Catalog(1, specs);
+        CATALOG = new Catalog(2, specs);
     }
 
     /** A shared immutable snapshot. Revisions are local to this catalog. */
