@@ -1,6 +1,8 @@
 # Material Lib
 
-Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.2.0-dev.1` を使う。
+[日本語の物性一覧](docs/materials.md) · [CSV](docs/materials.csv) · [Java API](#api) · [両ローダーの配布JAR](https://github.com/xpotato-mc/material-lib/releases/tag/v0.2.0-dev.2)
+
+Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.2.0-dev.2` を使う。
 
 - `./gradlew publish` で build/maven へバイナリとソースを発行する。
 - `./gradlew -p examples/consumer run` で単独利用を確認する。
@@ -11,10 +13,37 @@ Java 21 で `./gradlew build` を実行し、`build/mods` のうちローダー�
 
 | ローダー | 配布ファイル |
 |---|---|
-| NeoForge 21.1.268 | `material-lib-neoforge-1.21.1-0.2.0-dev.1.jar` |
-| Fabric Loader 0.16.14 | `material-lib-fabric-1.21.1-0.2.0-dev.1.jar` |
+| NeoForge 21.1.268 | `material-lib-neoforge-1.21.1-0.2.0-dev.2.jar` |
+| Fabric Loader 0.16.14 | `material-lib-fabric-1.21.1-0.2.0-dev.2.jar` |
 
-MOD ID は `material_lib`。単独で利用でき、鉱石や地形を追加しません。純Java用の materials JAR は mods に入れません。Core 0.1.13-dev.1 には NeoForge 版が必須です。Core 0.1.12 以前は旧ライブラリを内蔵しているため併用できません。
+MOD ID は `material_lib`。単独で利用でき、鉱石や地形を追加しません。純Java用の materials JAR は mods に入れません。Core 0.1.13-dev.2 には同じローダーの Material Libが必須です。Core 0.1.12 以前は旧ライブラリを内蔵しているため併用できません。
+
+## API
+
+Java 21 で、MOD と同じパッケージを純 Java の計算にも利用できます。公開 Maven サーバーはありません。開発時は `./gradlew publish` の出力先を Maven リポジトリに指定するか、使用するローダーの配布 JAR をコンパイル時の依存に追加してください。自作 MOD にクラスを同梱せず、実行時には Material Lib を必須依存に指定します。
+
+```java
+import dev.xpotato.mc.materials.Materials;
+import dev.xpotato.mc.materials.Materials.Property;
+
+// メソッド内で使用
+var ids = Materials.ids();
+var conductors = Materials.with(Property.THERMAL_CONDUCTIVITY);
+var copper = Materials.lookup("mat:cu_reference", Property.DENSITY);
+copper.ifPresent(v -> System.out.println(v.number() + " " + v.unit()));
+```
+
+| 呼び出し | 結果 |
+|---|---|
+| `Materials.ids()` | 規格IDの昇順リスト。変更不可 |
+| `Materials.with(property)` | 指定した物性が収録されている規格ID |
+| `Materials.lookup(id, property)` | 数値、単位、条件、出典IDを持つ `Optional<Catalog.Value>`。未登録なら空 |
+| `ReferenceCatalog.sourceUrl(sourceId)` | 出典のURL |
+| `ReferenceCatalog.catalog().specs()` | 素材IDと全物性を規格ごとに参照できるマップ |
+
+Property は DENSITY（密度）、MELTING_POINT（融点）、SPECIFIC_HEAT（比熱）、THERMAL_CONDUCTIVITY（熱伝導率）の4種類です。未収録値はゼロに変換しません。Minecraft のアイテムから規格を判定する処理は Core が担当します。
+
+`./gradlew classes` の後に `java -cp build/classes/java/main tools/Export.java` を実行すると、同じデータから一覧と CSV を再生成できます。
 
 ## 参照物性
 

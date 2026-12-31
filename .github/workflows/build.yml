@@ -20,6 +20,7 @@ jobs:
           path: build/maven/
           if-no-files-found: error
       - run: python3 tools/check_mods.py
+      - run: java -cp build/classes/java/main tools/Export.java && git diff --exit-code -- docs
       - uses: actions/upload-artifact@v4
         with:
           name: material-lib-mods
