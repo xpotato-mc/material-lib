@@ -2,7 +2,9 @@
 
 [日本語の物性一覧](docs/materials.md) · [CSV](docs/materials.csv) · [Java API](#api) · [両ローダーの配布JAR](https://github.com/xpotato-mc/material-lib/releases/tag/v0.2.0) · [公開前監査](docs/audit-0.2.0.md)
 
-Minecraft の MOD と Java 21 のアプリケーションから、共通の物性値を参照できます。カタログ改訂3は24規格・68件です。各値には単位、条件、出典が付いています。
+Minecraft の MOD と Java 21 のアプリケーションから、共通の物性値を参照できます。カタログ改訂4（0.3.0-dev.1）は53規格・156件です。各値には単位、条件、出典が付いています。
+
+**開発版では Core 0.1.13 と併用できません。** 以下は正式版の導入手順です。
 
 ## Minecraft 1.21.1 への導入
 
@@ -28,7 +30,7 @@ Pacing 0.1.0 と Insight 0.1.5 も併用する場合は Fabric Loader 0.19.5 と
 
 ## API
 
-Java 21 を使用します。ローカル Maven 座標は `dev.xpotato.mc:materials:0.2.0` です。公開 Maven サーバーはありません。開発時は `./gradlew publish` の出力先を Maven リポジトリに指定するか、使用するローダーの配布 JAR をコンパイル時の依存に追加してください。自作 MOD にクラスを同梱せず、実行時には Material Lib を必須依存に指定します。
+Java 21 を使用します。ローカル Maven 座標は `dev.xpotato.mc:materials:0.3.0-dev.1` です。公開 Maven サーバーはありません。開発時は `./gradlew publish` の出力先を Maven リポジトリに指定するか、使用するローダーの配布 JAR をコンパイル時の依存に追加してください。自作 MOD にクラスを同梱せず、実行時には Material Lib を必須依存に指定します。
 
 ```java
 import dev.xpotato.mc.materials.Materials;
@@ -49,7 +51,7 @@ copper.ifPresent(v -> System.out.println(v.number() + " " + v.unit()));
 | `ReferenceCatalog.sourceUrl(sourceId)` | 出典のURL |
 | `ReferenceCatalog.catalog().specs()` | 素材IDと全物性を規格ごとに参照できるマップ |
 
-Property は DENSITY（密度）、MELTING_POINT（融点）、SPECIFIC_HEAT（比熱）、THERMAL_CONDUCTIVITY（熱伝導率）の4種類です。未収録値はゼロに変換しません。Minecraft のアイテムから規格を判定する処理は Core が担当します。
+Property は DENSITY（密度）、MELTING_POINT（融点）、SPECIFIC_HEAT（比熱）、THERMAL_CONDUCTIVITY（熱伝導率）、ELASTIC_MODULUS（弾性率）の5種類です。未収録値はゼロに変換しません。Minecraft のアイテムから規格を判定する処理は Core が担当します。
 
 `./gradlew classes` の後に `java -cp build/classes/java/main tools/Export.java` を実行すると、同じデータから一覧と CSV を再生成できます。
 
@@ -65,7 +67,7 @@ var density = catalog.lookup("mat:cu_reference", "mat:density").orElseThrow();
 var url = ReferenceCatalog.sourceUrl(density.source()).orElseThrow();
 ```
 
-改訂3では単体16種の密度と融点に加え、うち6種の金属と8種の建材・地質材料・水の熱物性を収録する。例えば、亜鉛単体の密度は `mat:zn_reference` で参照する。亜鉛鉱石には脈石や空隙が含まれ得るため、この値をそのまま適用しない。
+改訂4では単体28種の密度・融点・比熱を収録し、天然材料17規格を追加した。比熱のみ収録した場合、熱伝導率と組で返す ThermalProperties.reference は空になる。例えば、亜鉛単体の密度は `mat:zn_reference` で参照する。亜鉛鉱石には脈石や空隙が含まれ得るため、この値をそのまま適用しない。
 
 ## 熱物性
 
@@ -88,7 +90,12 @@ double resistance = copper.resistanceKPerW(.01, .1); // 厚さ 1 cm、面積 0.1
 
 ## 採用範囲
 
-- 単体16種の `mat:density` は室温の固体の密度。条件 ID は `mat:solid_room_temperature`。出典の g/cm³ に 1,000 を乗じて `kg/m3` に換算する。室温の数値は固定しない。
+- 表 A-19 にある金属6種の比熱を維持し、他の単体は RSC の温度指定のない比熱を使う。金属のヤング率と木材の曲げ弾性率は GPa から Pa に換算した。鉄やニッケルのように状態で値が分かれる場合は未収録。
+- 木材は The Wood Database の平均乾燥密度、ウバメガシ・カヤ・アカマツは気乾比重 × 1,000、カポックは気乾時の 18 lb/ft³ を換算。イロハモミジは i-Tree 表28、カサアカシアは粒子試料。含水率や試料の違いがあり、生木や樹皮込みの原木の密度には使えない。Timber で水分と乾燥質量を別に扱う。
+- ハンノキ属・カラマツ属・ユーカリ属には、それぞれレッドアルダー・ヨーロッパカラマツ・ジャラの例を収録。属全体の平均ではない。
+- 火山角礫岩はジュンガル盆地の複合値。スカルンは灰鉄輝石とイルバ石を含む試料の 3.3–3.5 g/cm³、石灰華は見掛け密度 2,100–2,600 kg/m³ の範囲中央を使用。珪質の温泉沈殿物には適用しない。個々の出典と条件は [CSV](docs/materials.csv) を参照。
+
+- 単体28種の `mat:density` は室温の固体の密度。条件 ID は `mat:solid_room_temperature`。出典の g/cm³ に 1,000 を乗じて `kg/m3` に換算する。室温の数値は固定しない。
 - 追加8規格の密度は表 A-19 の 300 K における値を `kg/m3` で収録。金属の密度は既存の RSC 値を維持する。
 - `mat:melting_point` は単体の固液相転移温度。条件 ID は `mat:element_phase_transition`。出典のケルビン値を `K` として収録する。圧力の記載がないので、加圧・減圧時の値は推定しない。
 - 規格は参照用。合金、鉱石、粉体や鋳造品、ゲーム内ブロックへの自動割当は行わない。1ブロックの寸法から金属の充填率やアイテム質量は決まらない。
@@ -96,7 +103,7 @@ double resistance = copper.resistanceKPerW(.01, .1); // 厚さ 1 cm、面積 0.1
 
 ## 単体の密度・融点の出典
 
-Royal Society of Chemistry の Periodic Table 各元素ページの Fact box を2026年12月27日に参照。いずれも資料値。出典 ID から該当ページを取得できる。
+Royal Society of Chemistry の Periodic Table 各元素ページの Fact box などを参照。いずれも資料値。出典 ID から該当ページを取得できる。
 
 | 規格 ID | 素材 ID | 出典 ID |
 |---|---|---|
@@ -116,6 +123,18 @@ Royal Society of Chemistry の Periodic Table 各元素ページの Fact box を
 | mat:w_reference | mat:tungsten | [rsc:tungsten](https://periodic-table.rsc.org/element/74/tungsten) |
 | mat:au_reference | mat:gold | [rsc:gold](https://periodic-table.rsc.org/element/79/gold) |
 | mat:pb_reference | mat:lead | [rsc:lead](https://periodic-table.rsc.org/element/82/lead) |
+| mat:li_reference | mat:lithium | [rsc:lithium](https://periodic-table.rsc.org/element/3/lithium) |
+| mat:mo_reference | mat:molybdenum | [rsc:molybdenum](https://periodic-table.rsc.org/element/42/molybdenum) |
+| mat:pt_reference | mat:platinum | [rsc:platinum](https://periodic-table.rsc.org/element/78/platinum) |
+| mat:u_reference | mat:uranium | [rsc:uranium](https://periodic-table.rsc.org/element/92/uranium) |
+| mat:zr_reference | mat:zirconium | [rsc:zirconium](https://periodic-table.rsc.org/element/40/zirconium) |
+| mat:be_reference | mat:beryllium | [rsc:beryllium](https://periodic-table.rsc.org/element/4/beryllium) |
+| mat:v_reference | mat:vanadium | [rsc:vanadium](https://periodic-table.rsc.org/element/23/vanadium) |
+| mat:nd_reference | mat:neodymium | [rsc:neodymium](https://periodic-table.rsc.org/element/60/neodymium) |
+| mat:y_reference | mat:yttrium | [rsc:yttrium](https://periodic-table.rsc.org/element/39/yttrium) |
+| mat:pd_reference | mat:palladium | [rsc:palladium](https://periodic-table.rsc.org/element/46/palladium) |
+| mat:ta_reference | mat:tantalum | [rsc:tantalum](https://periodic-table.rsc.org/element/73/tantalum) |
+| mat:nb_reference | mat:niobium | [rsc:niobium](https://periodic-table.rsc.org/element/41/niobium) |
 
 ## ビルドと検証
 
@@ -143,6 +162,6 @@ git diff --exit-code -- docs
 
 ### 木材と河川の断面
 
-Timber は乾燥質量と水分質量を kg で受け取り、湿量基準の水分割合を計算する。樹種はバニラのオーク、ウバメガシ、不明を区別する。製炭設備が完了させた工程を渡すと普通の木炭、黒炭、白炭を判定する。ウバメガシで水分割合15%以下なら白炭の上質候補とする仮のゲーム設定。実際の製炭条件や品質規格ではない。窯の進行管理は設備側で行う。
+Timber は乾燥質量と水分質量を kg で受け取り、湿量基準の水分割合を計算する。樹種はバニラのオーク、Strata の14樹種、不明を区別する。製炭設備が完了させた工程を渡すと普通の木炭、黒炭、白炭を判定する。ウバメガシで水分割合15%以下なら白炭の上質候補とする仮のゲーム設定。実際の製炭条件や品質規格ではない。窯の進行管理は設備側で行う。
 
 FlowSection は流水断面積と流量から断面平均流速を m/s で返す。流向や設備ごとの取水配分は呼び出し側の責務。

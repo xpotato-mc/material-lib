@@ -6,7 +6,7 @@ import java.util.*;
 public final class Materials {
     private Materials() {}
     public enum Property {
-        DENSITY, MELTING_POINT, SPECIFIC_HEAT, THERMAL_CONDUCTIVITY;
+        DENSITY, MELTING_POINT, SPECIFIC_HEAT, THERMAL_CONDUCTIVITY, ELASTIC_MODULUS;
         public String id() { return "mat:" + name().toLowerCase(Locale.ROOT); }
     }
     private static final Catalog DATA = ReferenceCatalog.catalog();

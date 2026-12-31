@@ -4,7 +4,8 @@ import java.util.Objects;
 
 /** Batch quantities in kg. Moisture here is wet basis, not dry-basis lumber moisture. */
 public record Timber(Species species, double dryKg, double waterKg) {
-    public enum Species { UNSPECIFIED, OAK, UBAME_OAK }
+    public enum Species { UNSPECIFIED, OAK, UBAME_OAK, SUGI, EUROPEAN_BEECH, SILVER_FIR,
+        LARCH, ALDER, MULBERRY, GINKGO, EUCALYPTUS, KAYA, RED_PINE, JAPANESE_MAPLE, KAPOK, UMBRELLA_THORN }
     public enum Finish { FURNACE, KILN_SEALED, KILN_REFINED_ASH_QUENCHED }
     public enum Product { CHARCOAL, BLACK_CHARCOAL, WHITE_CHARCOAL }
     public record Assessment(Product product, boolean premiumCandidate) {}

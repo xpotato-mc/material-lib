@@ -38,8 +38,32 @@ public final class ReferenceCatalogTest {
             try { Air.densityKgPerM3(300,101325,e); throw new AssertionError("invalid partial pressure"); }
             catch (IllegalArgumentException expected) {}
         }
-        if (DATA != ReferenceCatalog.catalog() || DATA.revision() != 3 || DATA.specs().size() != 24)
+        if (DATA != ReferenceCatalog.catalog() || DATA.revision() != 4 || DATA.specs().size() != 53)
             throw new AssertionError("Unexpected catalog snapshot");
+        verify("li", "lithium", 3, "534", "453.65");
+        verify("mo", "molybdenum", 42, "10200", "2895");
+        verify("pt", "platinum", 78, "21500", "2041.4");
+        verify("u", "uranium", 92, "19100", "1408");
+        verify("zr", "zirconium", 40, "6520", "2127");
+        verify("be", "beryllium", 4, "1850", "1560");
+        verify("v", "vanadium", 23, "6000", "2183");
+        verify("nd", "neodymium", 60, "7010", "1289");
+        verify("y", "yttrium", 39, "4470", "1795");
+        verify("pd", "palladium", 46, "12000", "1828");
+        verify("ta", "tantalum", 73, "16400", "3290");
+        verify("nb", "niobium", 41, "8570", "2750");
+        for (var spec : DATA.specs().values()) {
+            for (var value : spec.properties().values())
+                if (value.number().signum() <= 0 || !ReferenceCatalog.sourceUrl(value.source()).orElseThrow()
+                        .getScheme().equals("https")) throw new AssertionError(value);
+        }
+        if (Materials.with(Materials.Property.SPECIFIC_HEAT).size() != 36
+                || Materials.with(Materials.Property.ELASTIC_MODULUS).size() != 25
+                || !DATA.lookup("mat:sugi_reference", "mat:elastic_modulus").orElseThrow().number()
+                    .equals(new BigDecimal("7650000000"))
+                || !DATA.lookup("mat:skarn_reference", "mat:density").orElseThrow().condition().endsWith("_midpoint")
+                || DATA.lookup("mat:fe_reference", "mat:elastic_modulus").isPresent())
+            throw new AssertionError("reference conditions");
         verify("mg", "magnesium", 12, "1740", "923");
         verify("al", "aluminium", 13, "2700", "933.473");
         verify("si", "silicon", 14, "2329.6", "1687");
@@ -68,9 +92,9 @@ public final class ReferenceCatalogTest {
             // The shared entries must remain immutable.
         }
         verifyThermal();
-        if (DATA.specs().values().stream().mapToInt(s -> s.properties().size()).sum() != 68)
+        if (DATA.specs().values().stream().mapToInt(s -> s.properties().size()).sum() != 156)
             throw new AssertionError("Unexpected property count");
-        System.out.println("Reference catalog OK: 24 specs, 68 SI values");
+        System.out.println("Reference catalog OK: 53 specs, 156 SI values");
     }
 
     private static void verifyThermal() {
