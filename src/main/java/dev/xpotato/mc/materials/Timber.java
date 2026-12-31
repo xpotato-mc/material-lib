@@ -17,6 +17,16 @@ public record Timber(Species species, double dryKg, double waterKg) {
     }
 
     public double wetFraction() { return waterKg / (dryKg + waterKg); }
+    /** Conventional dry-basis moisture ratio. May exceed one for fresh timber. */
+    public double dryBasisMoisture() { return waterKg / dryKg; }
+
+    public static Timber fromWetMass(Species species, double wetKg, double dryBasisMoisture) {
+        if (!Double.isFinite(dryBasisMoisture) || dryBasisMoisture < 0)
+            throw new IllegalArgumentException("dry-basis moisture");
+        double dry = wetKg / (1 + dryBasisMoisture);
+        return new Timber(species, dry, wetKg - dry);
+    }
+
     public Timber removeWater(double kg) {
         if (!(kg >= 0 && kg <= waterKg)) throw new IllegalArgumentException("water");
         return new Timber(species, dryKg, waterKg - kg);

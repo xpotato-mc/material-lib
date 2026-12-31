@@ -6,6 +6,32 @@ public final class ReferenceCatalogTest {
     private static final Catalog DATA = ReferenceCatalog.catalog();
 
     public static void main(String[] args) {
+        var batch = Timber.fromWetMass(Timber.Species.SUGI, 12, 2);
+        if (batch.dryKg() != 4 || batch.waterKg() != 8 || batch.dryBasisMoisture() != 2)
+            throw new AssertionError("moisture basis");
+        reject(() -> Timber.fromWetMass(Timber.Species.SUGI, 1, -1));
+        if (DATA.lookup("mat:cu_reference", "mat:resistivity").orElseThrow().number().compareTo(new BigDecimal("1.68E-8")) != 0
+                || Materials.with(Materials.Property.MOHS_MIN).size() != 39
+                || Materials.with(Materials.Property.RESISTIVITY).size() != 8
+                || Materials.with(Materials.Property.RADIAL_SHRINKAGE).size() != 7)
+            throw new AssertionError("property coverage");
+        for (String id : Materials.ids()) {
+            var props = DATA.specs().get(id).properties();
+            if (!props.containsKey("mat:density")) throw new AssertionError(id);
+            for (var key : props.keySet()) {
+                var v = props.get(key);
+                if (v.unit().equals("1") && v.number().compareTo(BigDecimal.ONE) > 0)
+                    throw new AssertionError(id + key);
+                if (key.endsWith("_min") || key.endsWith("_max")) {
+                    String prefix = key.substring(0, key.length() - 3);
+                    var low = props.get(prefix + "min");
+                    var high = props.get(prefix + "max");
+                    if (low == null || high == null || !low.unit().equals(high.unit())
+                            || !low.condition().equals(high.condition()) || low.number().compareTo(high.number()) > 0)
+                        throw new AssertionError(id + key);
+                }
+            }
+        }
         var log = new Timber(Timber.Species.UBAME_OAK, 8.5, 2.5);
         var seasoned = log.removeWater(1);
         var white = Timber.Finish.KILN_REFINED_ASH_QUENCHED;
@@ -38,7 +64,7 @@ public final class ReferenceCatalogTest {
             try { Air.densityKgPerM3(300,101325,e); throw new AssertionError("invalid partial pressure"); }
             catch (IllegalArgumentException expected) {}
         }
-        if (DATA != ReferenceCatalog.catalog() || DATA.revision() != 4 || DATA.specs().size() != 53)
+        if (DATA != ReferenceCatalog.catalog() || DATA.revision() != 5 || DATA.specs().size() != 92)
             throw new AssertionError("Unexpected catalog snapshot");
         verify("li", "lithium", 3, "534", "453.65");
         verify("mo", "molybdenum", 42, "10200", "2895");
@@ -82,7 +108,7 @@ public final class ReferenceCatalogTest {
         verify("pb", "lead", 82, "11300", "600.612");
         if (DATA.lookup("mat:cu_standard", "mat:density").isPresent()
                 || DATA.lookup("mat:zn_ore", "mat:density").isPresent()
-                || DATA.lookup("mat:cu_reference", "mat:resistivity").isPresent()
+                || DATA.lookup("mat:soil_reference", "mat:resistivity").isPresent()
                 || ReferenceCatalog.sourceUrl("test:synthetic").isPresent())
             throw new AssertionError("Synthetic data or implicit fallback");
         try {
@@ -92,9 +118,9 @@ public final class ReferenceCatalogTest {
             // The shared entries must remain immutable.
         }
         verifyThermal();
-        if (DATA.specs().values().stream().mapToInt(s -> s.properties().size()).sum() != 156)
+        if (DATA.specs().values().stream().mapToInt(s -> s.properties().size()).sum() != 308)
             throw new AssertionError("Unexpected property count");
-        System.out.println("Reference catalog OK: 53 specs, 156 SI values");
+        System.out.println("Reference catalog OK: 92 specs, 308 reference values");
     }
 
     private static void verifyThermal() {

@@ -119,9 +119,10 @@ public final class ReferenceCatalog {
                     || specs.putIfAbsent(id + "_reference", new Catalog.Spec(id, props)) != null)
                 throw new IllegalStateException("Duplicate natural material " + id);
         }
+        AdditionalProperties.add(specs, sources);
         THERMAL = Map.copyOf(thermal);
         SOURCES = Map.copyOf(sources);
-        CATALOG = new Catalog(4, specs);
+        CATALOG = new Catalog(5, specs);
     }
 
     private static Catalog.Value modulus(String gpa, String condition, String source) {

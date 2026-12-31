@@ -2,7 +2,7 @@
 
 [日本語の物性一覧](docs/materials.md) · [CSV](docs/materials.csv) · [Java API](#api) · [両ローダーの配布JAR](https://github.com/xpotato-mc/material-lib/releases/tag/v0.2.0) · [公開前監査](docs/audit-0.2.0.md)
 
-Minecraft の MOD と Java 21 のアプリケーションから、共通の物性値を参照できます。カタログ改訂4（0.3.0-dev.1）は53規格・156件です。各値には単位、条件、出典が付いています。
+Minecraft の MOD と Java 21 のアプリケーションから、共通の物性値を参照できます。カタログ改訂5（0.3.0-dev.2）は92規格・308件です。各値には単位、条件、出典が付いています。
 
 **開発版では Core 0.1.13 と併用できません。** 以下は正式版の導入手順です。
 
@@ -30,7 +30,7 @@ Pacing 0.1.0 と Insight 0.1.5 も併用する場合は Fabric Loader 0.19.5 と
 
 ## API
 
-Java 21 を使用します。ローカル Maven 座標は `dev.xpotato.mc:materials:0.3.0-dev.1` です。公開 Maven サーバーはありません。開発時は `./gradlew publish` の出力先を Maven リポジトリに指定するか、使用するローダーの配布 JAR をコンパイル時の依存に追加してください。自作 MOD にクラスを同梱せず、実行時には Material Lib を必須依存に指定します。
+Java 21 を使用します。ローカル Maven 座標は `dev.xpotato.mc:materials:0.3.0-dev.2` です。公開 Maven サーバーはありません。開発時は `./gradlew publish` の出力先を Maven リポジトリに指定するか、使用するローダーの配布 JAR をコンパイル時の依存に追加してください。自作 MOD にクラスを同梱せず、実行時には Material Lib を必須依存に指定します。
 
 ```java
 import dev.xpotato.mc.materials.Materials;
@@ -51,9 +51,17 @@ copper.ifPresent(v -> System.out.println(v.number() + " " + v.unit()));
 | `ReferenceCatalog.sourceUrl(sourceId)` | 出典のURL |
 | `ReferenceCatalog.catalog().specs()` | 素材IDと全物性を規格ごとに参照できるマップ |
 
-Property は DENSITY（密度）、MELTING_POINT（融点）、SPECIFIC_HEAT（比熱）、THERMAL_CONDUCTIVITY（熱伝導率）、ELASTIC_MODULUS（弾性率）の5種類です。未収録値はゼロに変換しません。Minecraft のアイテムから規格を判定する処理は Core が担当します。
+Property は DENSITY（密度）、MELTING_POINT（融点）、SPECIFIC_HEAT（比熱）、THERMAL_CONDUCTIVITY（熱伝導率）、ELASTIC_MODULUS（弾性率）など19種類です。未収録値はゼロに変換しません。Minecraft のアイテムから規格を判定する処理は Core が担当します。
 
 `./gradlew classes` の後に `java -cp build/classes/java/main tools/Export.java` を実行すると、同じデータから一覧と CSV を再生成できます。
+
+## 改訂5の追加物性
+
+- 39種の鉱物は Handbook of Mineralogy の計算結晶密度とモース硬度の下限・上限を収録。単一の値は両端を同じにしています。硬度は順序尺度です。白雲母は方向別の両端、軟マンガン鉱は結晶の値です。
+- 方鉛鉱・閃亜鉛鉱・黄銅鉱・針銀鉱・黄鉄鉱の理想組成の金属質量分率はそれぞれ Pb・Zn・Cu・Ag・Fe です。鉱石の実際の品位と回収率は別途必要です。
+- 8金属の抵抗率は OpenStax 表9.1 の 20 °C、単位は Ω·m。木材7種の[収縮率](https://www.wood-database.com/wood-articles/dimensional-shrinkage/)は生材から全乾までの半径方向と接線方向の比率です。含水率を使った線形補間は行いません。
+- 石灰華は製品資料の範囲を保持し、圧縮・曲げ強度は Pa、開気孔率は体積比、吸水率は質量比で収録します。単位 1 は 0.08 なら 8% です。
+- Timber.fromWetMass(SUGI, 12, 2) の第1引数には Timber.Species.SUGI を渡します。全質量12 kg、乾量基準200%なら乾燥質量4 kgと水8 kgです。wetFraction() は湿量基準で 2/3 になります。
 
 ## 参照物性
 
@@ -67,7 +75,7 @@ var density = catalog.lookup("mat:cu_reference", "mat:density").orElseThrow();
 var url = ReferenceCatalog.sourceUrl(density.source()).orElseThrow();
 ```
 
-改訂4では単体28種の密度・融点・比熱を収録し、天然材料17規格を追加した。比熱のみ収録した場合、熱伝導率と組で返す ThermalProperties.reference は空になる。例えば、亜鉛単体の密度は `mat:zn_reference` で参照する。亜鉛鉱石には脈石や空隙が含まれ得るため、この値をそのまま適用しない。
+改訂5では単体28種の密度・融点・比熱を収録し、天然材料17規格を追加した。比熱のみ収録した場合、熱伝導率と組で返す ThermalProperties.reference は空になる。例えば、亜鉛単体の密度は `mat:zn_reference` で参照する。亜鉛鉱石には脈石や空隙が含まれ得るため、この値をそのまま適用しない。
 
 ## 熱物性
 

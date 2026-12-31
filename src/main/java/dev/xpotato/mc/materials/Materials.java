@@ -6,7 +6,10 @@ import java.util.*;
 public final class Materials {
     private Materials() {}
     public enum Property {
-        DENSITY, MELTING_POINT, SPECIFIC_HEAT, THERMAL_CONDUCTIVITY, ELASTIC_MODULUS;
+        DENSITY, MELTING_POINT, SPECIFIC_HEAT, THERMAL_CONDUCTIVITY, ELASTIC_MODULUS,
+        RESISTIVITY, RADIAL_SHRINKAGE, TANGENTIAL_SHRINKAGE, MOHS_MIN, MOHS_MAX, IDEAL_METAL_FRACTION,
+        COMPRESSIVE_STRENGTH_MIN, COMPRESSIVE_STRENGTH_MAX, FLEXURAL_STRENGTH_MIN, FLEXURAL_STRENGTH_MAX,
+        OPEN_POROSITY_MIN, OPEN_POROSITY_MAX, WATER_ABSORPTION_MIN, WATER_ABSORPTION_MAX;
         public String id() { return "mat:" + name().toLowerCase(Locale.ROOT); }
     }
     private static final Catalog DATA = ReferenceCatalog.catalog();
