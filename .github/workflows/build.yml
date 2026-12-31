@@ -12,10 +12,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: ./gradlew --no-daemon clean check publish
+      - run: ./gradlew --no-daemon clean build publish
       - run: ./gradlew --no-daemon -p examples/consumer run
       - uses: actions/upload-artifact@v4
         with:
           name: material-lib-maven
           path: build/maven/
+          if-no-files-found: error
+      - run: python3 tools/check_mods.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: material-lib-mods
+          path: build/mods/*.jar
           if-no-files-found: error

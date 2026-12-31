@@ -1,0 +1,23 @@
+modLoader="lowcodefml"
+loaderVersion="[4,)"
+license="All Rights Reserved (modpack exception, see LICENSE)"
+[[mods]]
+modId="material_lib"
+version="${modVersion}"
+displayName="Material Lib"
+description="Shared material properties and calculations for Java 21."
+[[dependencies.material_lib]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+side="BOTH"
+[[dependencies.material_lib]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+side="BOTH"
+[[dependencies.material_lib]]
+modId="xpotato_core"
+type="incompatible"
+versionRange="(,0.1.13-dev.1)"
+side="BOTH"

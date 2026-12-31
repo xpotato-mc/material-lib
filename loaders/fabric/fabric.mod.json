@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "material_lib",
+  "version": "${modVersion}",
+  "name": "Material Lib",
+  "description": "Shared material properties and calculations for Java 21.",
+  "license": "LicenseRef-All-Rights-Reserved",
+  "environment": "*",
+  "depends": {"fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21"}
+}

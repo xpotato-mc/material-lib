@@ -1,10 +1,20 @@
 # Material Lib
 
-Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.1.6-dev` を使う。
+Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.2.0-dev.1` を使う。
 
 - `./gradlew publish` で build/maven へバイナリとソースを発行する。
 - `./gradlew -p examples/consumer run` で単独利用を確認する。
-- [Principia Core](https://github.com/xpotato-mc/principia-core) は指定版を同梱する。両方を mods に置かない。
+
+## Minecraft 1.21.1
+
+Java 21 で `./gradlew build` を実行し、`build/mods` のうちローダーに合う1本を mods に入れます。配布前に `python3 tools/check_mods.py` で両方の内容を検査します。
+
+| ローダー | 配布ファイル |
+|---|---|
+| NeoForge 21.1.268 | `material-lib-neoforge-1.21.1-0.2.0-dev.1.jar` |
+| Fabric Loader 0.16.14 | `material-lib-fabric-1.21.1-0.2.0-dev.1.jar` |
+
+MOD ID は `material_lib`。単独で利用でき、鉱石や地形を追加しません。純Java用の materials JAR は mods に入れません。Core 0.1.13-dev.1 には NeoForge 版が必須です。Core 0.1.12 以前は旧ライブラリを内蔵しているため併用できません。
 
 ## 参照物性
 

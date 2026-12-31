@@ -31,3 +31,16 @@ tasks.register('contractTest', JavaExec) {
     mainClass = 'dev.xpotato.mc.materials.ReferenceCatalogTest'
 }
 check.dependsOn contractTest
+
+['neoforge', 'fabric'].each { platform ->
+    def dist = tasks.register("${platform}Jar", Jar) {
+        archiveBaseName = "material-lib-${platform}-1.21.1"
+        destinationDirectory = layout.buildDirectory.dir('mods')
+        duplicatesStrategy = DuplicatesStrategy.FAIL
+        from sourceSets.main.output
+        from 'LICENSE'
+        inputs.property('modVersion', project.version)
+        from("loaders/$platform") { expand(modVersion: project.version) }
+    }
+    assemble.dependsOn dist
+}
