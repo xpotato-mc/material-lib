@@ -12,6 +12,8 @@ tasks.withType(Jar).configureEach {
 version = lib_version
 base.archivesName = 'materials'
 java.withSourcesJar()
+tasks.named('jar') { from 'LICENSE' }
+tasks.named('sourcesJar') { from 'LICENSE' }
 publishing {
     publications {
         lib(MavenPublication) { artifactId = 'materials'; from components.java }

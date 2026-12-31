@@ -1,26 +1,34 @@
 # Material Lib
 
-[日本語の物性一覧](docs/materials.md) · [CSV](docs/materials.csv) · [Java API](#api) · [両ローダーの配布JAR](https://github.com/xpotato-mc/material-lib/releases/tag/v0.2.0-dev.2)
+[日本語の物性一覧](docs/materials.md) · [CSV](docs/materials.csv) · [Java API](#api) · [両ローダーの配布JAR](https://github.com/xpotato-mc/material-lib/releases/tag/v0.2.0) · [公開前監査](docs/audit-0.2.0.md)
 
-Minecraft やローダーに依存しない Java 21 用の物性ライブラリ。Maven 座標 `dev.xpotato.mc:materials:0.2.0-dev.2` を使う。
+Minecraft の MOD と Java 21 のアプリケーションから、共通の物性値を参照できます。カタログ改訂3は24規格・68件です。各値には単位、条件、出典が付いています。
 
-- `./gradlew publish` で build/maven へバイナリとソースを発行する。
-- `./gradlew -p examples/consumer run` で単独利用を確認する。
+## Minecraft 1.21.1 への導入
 
-## Minecraft 1.21.1
-
-Java 21 で `./gradlew build` を実行し、`build/mods` のうちローダーに合う1本を mods に入れます。配布前に `python3 tools/check_mods.py` で両方の内容を検査します。
+[公式リリース](https://github.com/xpotato-mc/material-lib/releases/tag/v0.2.0) から使用中のローダーの JAR を **1本だけ** 取得し、サーバーとクライアントの mods に入れます。Material Lib 自体には Core も Fabric API も不要です。地形やアイテムは追加しません。
 
 | ローダー | 配布ファイル |
 |---|---|
-| NeoForge 21.1.268 | `material-lib-neoforge-1.21.1-0.2.0-dev.2.jar` |
-| Fabric Loader 0.16.14 | `material-lib-fabric-1.21.1-0.2.0-dev.2.jar` |
+| NeoForge 21.1.268 | `material-lib-neoforge-1.21.1-0.2.0.jar` |
+| Fabric Loader 0.16.0 以上 | `material-lib-fabric-1.21.1-0.2.0.jar` |
 
-MOD ID は `material_lib`。単独で利用でき、鉱石や地形を追加しません。純Java用の materials JAR は mods に入れません。Core 0.1.13-dev.2 には同じローダーの Material Libが必須です。Core 0.1.12 以前は旧ライブラリを内蔵しているため併用できません。
+MOD ID は `material_lib`。純Java用の materials JAR は mods に入れません。[Core 0.1.13](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13) には同じローダーの Material Lib が必須です。Core 0.1.12 以前は旧ライブラリを内蔵しているため併用できません。
+
+Pacing 0.1.0 と Insight 0.1.5 も併用する場合は Fabric Loader 0.19.5 と Fabric API 0.116.7+1.21.1 を推奨します。開発版 Core の依存指定は正式版と異なります。
+
+## 利用条件
+
+[LICENSE](LICENSE) が適用されます。未改変の公式リリース JAR は、元のファイル名と権利表示を維持し、パックの説明かクレジットに以下を記載すると、他 MOD と遊べる MOD パックに同梱できます。
+
+> Material Lib by Xpotato1024
+> https://github.com/xpotato-mc/material-lib
+
+単体のミラー配布、改変版の配布、自作 JAR への再梱包は許可の対象外です。外部依存として使い、利用者には公式配布先を案内してください。CSV やソースコードの再配布を MOD パック例外に含めていません。
 
 ## API
 
-Java 21 で、MOD と同じパッケージを純 Java の計算にも利用できます。公開 Maven サーバーはありません。開発時は `./gradlew publish` の出力先を Maven リポジトリに指定するか、使用するローダーの配布 JAR をコンパイル時の依存に追加してください。自作 MOD にクラスを同梱せず、実行時には Material Lib を必須依存に指定します。
+Java 21 を使用します。ローカル Maven 座標は `dev.xpotato.mc:materials:0.2.0` です。公開 Maven サーバーはありません。開発時は `./gradlew publish` の出力先を Maven リポジトリに指定するか、使用するローダーの配布 JAR をコンパイル時の依存に追加してください。自作 MOD にクラスを同梱せず、実行時には Material Lib を必須依存に指定します。
 
 ```java
 import dev.xpotato.mc.materials.Materials;
@@ -28,7 +36,7 @@ import dev.xpotato.mc.materials.Materials.Property;
 
 // メソッド内で使用
 var ids = Materials.ids();
-var conductors = Materials.with(Property.THERMAL_CONDUCTIVITY);
+var withConductivity = Materials.with(Property.THERMAL_CONDUCTIVITY);
 var copper = Materials.lookup("mat:cu_reference", Property.DENSITY);
 copper.ifPresent(v -> System.out.println(v.number() + " " + v.unit()));
 ```
@@ -109,13 +117,25 @@ Royal Society of Chemistry の Periodic Table 各元素ページの Fact box を
 | mat:au_reference | mat:gold | [rsc:gold](https://periodic-table.rsc.org/element/79/gold) |
 | mat:pb_reference | mat:lead | [rsc:lead](https://periodic-table.rsc.org/element/82/lead) |
 
-## 検証
+## ビルドと検証
+
+JDK 21 と Python 3.11 以上を用意します。Windows では ./gradlew を gradlew.bat に置き換えます。
+
+```sh
+./gradlew clean build publish
+./gradlew -p examples/consumer run
+python3 tools/check_mods.py
+java -cp build/classes/java/main tools/Export.java
+git diff --exit-code -- docs
+```
+
+配布用は build/mods、ローカル Maven は build/maven に出力されます。Java 単体での [実行例](examples/consumer/src/main/java/example/Consumer.java) と [依存設定](examples/consumer/build.gradle) を参照してください。
 
 リポジトリ直下で `./gradlew clean check` を実行する。値、単位、条件、出典、未登録値、共有データの不変性を検証する。データ変更時はカタログ改訂番号と試験を更新する。別カタログへの切替時は呼び出し側で計画を破棄する。改訂番号はカタログごとに管理される。
 
 ## 空気密度
 
-`Air.densityKgPerM3(kelvin, pressurePa, vapourPa)` は乾燥空気と水蒸気を理想気体として扱う。第3引数は水蒸気の分圧（Pa）。相対湿度やバイオームの乾湿を直接渡さない。真空や未対応の次元は呼び出し側で分ける。[共通の大気モデル](https://github.com/xpotato-mc/design/blob/main/environment/atmosphere.md)
+`Air.densityKgPerM3(kelvin, pressurePa, vapourPa)` は乾燥空気と水蒸気を理想気体として扱う。第3引数は水蒸気の分圧（Pa）。相対湿度やバイオームの乾湿を直接渡さない。真空や未対応の次元は呼び出し側で分ける。有効範囲は絶対温度が正、0 ≤ 水蒸気分圧 < 全圧です。非有限値も拒否します。
 
 ## 食材の収支
 

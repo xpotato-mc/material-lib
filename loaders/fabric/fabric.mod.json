@@ -4,7 +4,8 @@
   "version": "${modVersion}",
   "name": "Material Lib",
   "description": "Shared material properties and calculations for Java 21.",
-  "license": "LicenseRef-All-Rights-Reserved",
+  "license": "LicenseRef-All-Rights-Reserved-With-Modpack-Exception",
   "environment": "*",
+  "contact": {"homepage":"https://github.com/xpotato-mc/material-lib"},
   "depends": {"fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21"}
 }
